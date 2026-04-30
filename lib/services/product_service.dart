@@ -3,23 +3,22 @@ import 'package:http/http.dart' as http;
 import '../models/product_model.dart';
 
 class ProductService {
+  // Use 10.0.2.2 for Android Emulator, localhost for iOS/Web
   static const String baseUrl = 'http://10.0.2.2:8080/api';
 
   Future<List<Product>> getProducts() async {
     try {
       final res = await http
           .get(Uri.parse('$baseUrl/products'))
-          .timeout(const Duration(seconds: 5));
+          .timeout(const Duration(seconds: 7));
       
-      print('Get Products Status: ${res.statusCode}');
-
       if (res.statusCode == 200) {
         return (jsonDecode(res.body) as List)
             .map((j) => Product.fromJson(j))
             .toList();
       }
     } catch (e) {
-      print('Error getting products: $e');
+      print('DEBUG: Error getting products: $e');
     }
     return [];
   }
@@ -30,16 +29,18 @@ class ProductService {
         Uri.parse('$baseUrl/products'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode(product.toJson()),
-      );
+      ).timeout(const Duration(seconds: 10));
 
-      print('Add Product Status: ${res.statusCode}');
-      print('Add Product Response: ${res.body}');
+      print('DEBUG: Add Product Status: ${res.statusCode}');
+      print('DEBUG: Add Product Response: ${res.body}');
 
       if (res.statusCode == 200 || res.statusCode == 201) {
         return Product.fromJson(jsonDecode(res.body));
+      } else {
+        print('DEBUG: Server rejected product with status ${res.statusCode}');
       }
     } catch (e) {
-      print('Error adding product: $e');
+      print('DEBUG: Network error adding product: $e');
     }
     return null;
   }
@@ -50,22 +51,24 @@ class ProductService {
         Uri.parse('$baseUrl/products/${product.id}'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode(product.toJson()),
-      );
-      if (res.statusCode == 200) {
+      ).timeout(const Duration(seconds: 10));
+
+      if (res.statusCode == 200 || res.statusCode == 201) {
         return Product.fromJson(jsonDecode(res.body));
       }
     } catch (e) {
-      print('Error updating product: $e');
+      print('DEBUG: Error updating product: $e');
     }
     return null;
   }
 
   Future<bool> deleteProduct(int id) async {
     try {
-      final res = await http.delete(Uri.parse('$baseUrl/products/$id'));
-      return res.statusCode == 204;
+      final res = await http.delete(Uri.parse('$baseUrl/products/$id'))
+          .timeout(const Duration(seconds: 7));
+      return res.statusCode == 204 || res.statusCode == 200;
     } catch (e) {
-      print('Error deleting product: $e');
+      print('DEBUG: Error deleting product: $e');
     }
     return false;
   }

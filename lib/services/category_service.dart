@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import '../models/category_model.dart';
 
 class CategoryService {
+  // Accessing host localhost from Android emulator
   static const String baseUrl = 'http://10.0.2.2:8080/api';
 
   Future<List<Category>> getCategories() async {

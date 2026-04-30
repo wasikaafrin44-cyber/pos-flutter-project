@@ -225,24 +225,69 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () async {
-                      if (nameCtrl.text.isEmpty) return;
+                      if (nameCtrl.text.isEmpty) {
+                        ScaffoldMessenger.of(ctx).showSnackBar(
+                          const SnackBar(content: Text('Please enter a product name')),
+                        );
+                        return;
+                      }
+                      if (selectedCategoryId == 0) {
+                        ScaffoldMessenger.of(ctx).showSnackBar(
+                          const SnackBar(content: Text('Please select a category')),
+                        );
+                        return;
+                      }
+                      if (selectedBrandId == 0) {
+                        ScaffoldMessenger.of(ctx).showSnackBar(
+                          const SnackBar(content: Text('Please select a brand')),
+                        );
+                        return;
+                      }
+
                       final p = Product(
                         id: product?.id ?? 0,
                         name: nameCtrl.text,
                         categoryId: selectedCategoryId,
                         brandId: selectedBrandId,
-                        price:
-                        double.tryParse(priceCtrl.text) ?? 0,
+                        price: double.tryParse(priceCtrl.text) ?? 0,
                         stock: int.tryParse(stockCtrl.text) ?? 0,
                       );
-                      if (isEditing) {
-                        await _productService.updateProduct(p);
-                      } else {
-                        await _productService.addProduct(p);
-                      }
-                      if (ctx.mounted) {
-                        Navigator.pop(ctx);
-                        _loadAll();
+
+                      try {
+                        Product? result;
+                        if (isEditing) {
+                          result = await _productService.updateProduct(p);
+                        } else {
+                          result = await _productService.addProduct(p);
+                        }
+
+                        if (ctx.mounted) {
+                          if (result != null) {
+                            Navigator.pop(ctx);
+                            _loadAll();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(isEditing 
+                                    ? 'Product updated successfully' 
+                                    : 'Product added successfully'),
+                                backgroundColor: Colors.green,
+                              ),
+                            );
+                          } else {
+                            ScaffoldMessenger.of(ctx).showSnackBar(
+                              const SnackBar(
+                                content: Text('Failed to save product. Check backend connection.'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
+                        }
+                      } catch (e) {
+                        if (ctx.mounted) {
+                          ScaffoldMessenger.of(ctx).showSnackBar(
+                            SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+                          );
+                        }
                       }
                     },
                     style: ElevatedButton.styleFrom(

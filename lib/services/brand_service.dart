@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import '../models/brand_model.dart';
 
 class BrandService {
+  // Use 10.0.2.2 for Android Emulator to reach your computer's localhost
   static const String baseUrl = 'http://10.0.2.2:8080/api';
 
   Future<List<Brand>> getBrands() async {

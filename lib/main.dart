@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:pos_flutter_project/screens/Stock_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/brands_screen.dart';
@@ -8,11 +7,6 @@ import 'screens/products_screen.dart';
 import 'screens/customers_screen.dart';
 import 'screens/sales_screen.dart';
 import 'screens/sales_list_screen.dart';
-import 'screens/roles_screen.dart';
-import 'screens/employees_screen.dart';
-import 'screens/supplier_screen.dart';
-import 'screens/purchase_screen.dart';
-import 'screens/daily_screen.dart';
 
 void main() => runApp(const PosApp());
 
@@ -39,12 +33,6 @@ class PosApp extends StatelessWidget {
         '/customers': (_) => const CustomersScreen(),
         '/sales/new': (_) => const SalesScreen(),
         '/sales/list': (_) => const SalesListScreen(),
-        '/employees': (context) => const EmployeesScreen(),
-        '/roles':     (context) => const RolesScreen(),
-        '/suppliers': (_) => const SupplierScreen(),
-        '/purchases': (_) => const PurchaseScreen(),
-        '/reports/daily': (_) => const DailyReportScreen(),
-        '/reports/stock': (_) => const StockScreen(),
       },
     );
   }
